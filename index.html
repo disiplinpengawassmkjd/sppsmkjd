@@ -991,7 +991,7 @@ html[data-tema="gelap"].ada-latar{background-image:linear-gradient(rgba(15,23,42
             </form>
             
             <div class="mt-4 pt-4 border-t border-gray-100 text-center">
-                <p id="login-versi" class="text-[10px] text-slate-400 mb-2" title="Nombor versi sistem. Nyatakan nombor ini apabila melaporkan masalah.">Versi 2026.12.03g</p>
+                <p id="login-versi" class="text-[10px] text-slate-400 mb-2" title="Nombor versi sistem. Nyatakan nombor ini apabila melaporkan masalah.">Versi 2026.12.03h</p>
             </div>
             <div class="mt-3 text-center">
                 <button type="button" onclick="slnTogol()" class="text-[11px] text-slate-500 underline hover:text-slate-700">Tetapan sambungan pelayan</button>
@@ -1205,7 +1205,7 @@ html[data-tema="gelap"].ada-latar{background-image:linear-gradient(rgba(15,23,42
             </ul>
         </nav>
         <div class="p-4 border-t border-blue-950">
-            <p id="sidebar-versi" class="text-[10px] text-blue-200/70 text-center mb-2" title="Nombor versi sistem. Nyatakan nombor ini apabila melaporkan masalah.">Versi 2026.12.03g</p>
+            <p id="sidebar-versi" class="text-[10px] text-blue-200/70 text-center mb-2" title="Nombor versi sistem. Nyatakan nombor ini apabila melaporkan masalah.">Versi 2026.12.03h</p>
             <button onclick="paparModalTukarKLSendiri()" id="btn-tukar-kl-sidebar" class="w-full flex items-center justify-center px-4 py-2 mb-2 bg-blue-900/60 hover:bg-blue-800 active:scale-[0.98] rounded-xl text-xs transition font-bold border border-blue-700/60"><i class="fas fa-key mr-2"></i> Tukar Kata Laluan</button>
             <button onclick="paparModalSesiSaya()" id="btn-sesi-saya-sidebar" class="w-full flex items-center justify-center px-4 py-2 mb-2 bg-blue-900/60 hover:bg-blue-800 active:scale-[0.98] rounded-xl text-xs transition font-bold border border-blue-700/60"><i class="fas fa-laptop-mobile mr-2"></i> Sesi Saya</button>
             <button onclick="logout()" id="btn-logout-sidebar" class="w-full flex items-center justify-center px-4 py-2.5 bg-red-600 hover:bg-red-700 active:scale-[0.98] rounded-xl text-sm transition font-bold shadow-lg shadow-red-950/20"><i class="fas fa-sign-out-alt mr-2"></i> Log Keluar</button>
@@ -9612,7 +9612,7 @@ asal_ambilLogAktivitiTertapis__12: {
             if (hasil.status !== 'success' && window.__SSO_TIKET__) {
                 // SSO gagal: papar mesej pelayan; bukan cubaan kata laluan, jadi tidak dikira dalam had cubaan.
                 window.__SSO_TIKET__ = '';
-                err.innerText = (hasil.message || 'Log masuk melalui portal gagal.') + ' Anda boleh log masuk menggunakan ID dan kata laluan SPP.';
+                err.innerText = (hasil.message || 'Log masuk melalui portal gagal.') + (window.__portalGerbang__ && window.__portalGerbang__.mod() === 'TUTUP' ? ' Buka semula SPP daripada Portal SMKJD.' : ' Anda boleh log masuk menggunakan ID dan kata laluan SPP.');
                 err.classList.remove('hidden');
                 return;
             }
@@ -9622,6 +9622,13 @@ asal_ambilLogAktivitiTertapis__12: {
                 // kiraan tempatan pelayar -- lihat _semakAkaunDikunci_() di Code_GS.txt),
                 // papar terus mesej pelayan tanpa tambah "baki cubaan" (mengelirukan,
                 // kerana kiraan sebenar yg berkuasa kini di pelayan, bukan tempatan).
+                // Log masuk terus ditutup (hanya melalui portal): bukan kesilapan kata laluan -- tidak dikira sebagai cubaan gagal.
+                if (hasil.hanyaPortal) {
+                    err.innerText = hasil.message;
+                    err.classList.remove('hidden');
+                    if (window.__portalGerbang__) window.__portalGerbang__.semak();
+                    return;
+                }
                 if (hasil.dikunci) {
                     err.innerText = hasil.message;
                     err.classList.remove('hidden');
@@ -27164,7 +27171,7 @@ eksPasangButang_();
         //     dan amaran Admin (saiz pangkalan data, sandaran, versi tidak sepadan) dalam Tindakan Perlu.
         // =========================================================================
         // Label keluaran disuntik semasa bina (src/VERSI). Mesti sama dengan VERSI_BACKEND_ dalam Code_GS.txt.
-        const VERSI_FRONTEND_ = '2026.12.03g';
+        const VERSI_FRONTEND_ = '2026.12.03h';
         window._kesihatanItems_ = [];
         let _kesihatanMasa_ = 0;
         let _storanKekal_ = null; // true / false / null (tidak diketahui)
@@ -27362,6 +27369,8 @@ eksPasangButang_();
         var pasangLapik = function () { if (document.body && !document.getElementById('sso-lapik')) document.body.appendChild(lapik); };
         if (document.body) pasangLapik(); else document.addEventListener('DOMContentLoaded', pasangLapik);
         var selesai = function () {
+            var lv = document.getElementById('login-view');
+            if (lv && lv.classList.contains('hidden')) window.__PORTAL_MASUK__ = true;   // berjaya masuk melalui portal
             lapik.style.opacity = '0';
             setTimeout(function () { if (lapik.parentNode) lapik.parentNode.removeChild(lapik); }, 260);
             isyarat('sedia');
@@ -27384,6 +27393,68 @@ eksPasangButang_();
     })();
     // Tab SPP yang sudah terbuka menerima tiket portal baharu (hanya #sso berubah): muat semula untuk memprosesnya
     window.addEventListener('hashchange', function () { if (/[#&]sso=/.test(location.hash)) location.reload(); });
+    /* ===== Portal SMKJD: gerbang log masuk & isyarat sesi tamat (CFG ditetapkan oleh setiap sistem) =====
+     * - Mod log masuk terus (BUKA / TUTUP / PENTADBIR) dibaca daripada pelayan sistem dan disimpan dalam peranti.
+     *   TUTUP: borang log masuk disorok, diganti dengan butang ke Portal SMKJD. PENTADBIR: nota mod kecemasan.
+     * - Jika sistem dibuka dalam bingkai portal dan sesinya tamat (skrin log masuk muncul semula), portal dimaklumkan
+     *   ({portal:'tamat'}) supaya pengguna dibawa kembali ke portal. */
+    (function () {
+      var CFG = { view: '#login-view', form: '#login-form', sorok: [],
+        ambilMod: function () {
+          var u = (typeof state !== 'undefined' && state && state.settings && state.settings.scriptUrl) || '';
+          if (!u) return null;
+          return fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'modLogMasuk' }) }).then(function (r) { return r.json(); });
+        } };
+      var LSK = 'portal_gerbang';
+      function baca() { try { return JSON.parse(localStorage.getItem(LSK) || 'null') || {}; } catch (e) { return {}; } }
+      function simpan(o) { try { localStorage.setItem(LSK, JSON.stringify(o)); } catch (e) {} }
+      var mp = /[#&]portal=([^&]+)/.exec(location.hash || '');
+      if (mp) { try { var u0 = decodeURIComponent(mp[1]); if (/^https:\/\/[^\s"'<>]+$/.test(u0)) { var o0 = baca(); o0.url = u0; simpan(o0); } } catch (e) {} }
+      function urlPortal() { var u = baca().url || ''; return /^https:\/\/[^\s"'<>]+$/.test(u) ? u : ''; }
+      var panel = null;
+      function lukis(mod) {
+        var f = document.querySelector(CFG.form);
+        if (!f || !f.parentNode) return;
+        if (!panel) { panel = document.createElement('div'); panel.id = 'portal-gerbang'; f.parentNode.insertBefore(panel, f); }
+        var tutup = mod === 'TUTUP', kec = mod === 'PENTADBIR', url = urlPortal();
+        f.style.display = tutup ? 'none' : '';
+        (CFG.sorok || []).forEach(function (s) { var e = document.querySelector(s); if (e) e.style.display = tutup ? 'none' : ''; });
+        if (!tutup && !kec) { panel.innerHTML = ''; return; }
+        panel.innerHTML = '<div style="border:1px solid #dfe3ea;border-radius:10px;padding:16px;margin:0 0 16px;text-align:left;background:#f8fafc;font-family:inherit">' +
+          '<div style="font-weight:700;color:#1a2233;font-size:15px;margin-bottom:4px">' + (tutup ? 'Log masuk melalui Portal SMKJD' : 'Mod kecemasan') + '</div>' +
+          '<div style="font-size:13.5px;color:#5b6577;line-height:1.55">' + (tutup ? 'Sistem ini dibuka melalui Portal SMKJD. Log masuk sekali di portal untuk membuka semua sistem sekolah anda.'
+            : 'Buat sementara, log masuk terus hanya untuk pentadbir sistem. Pengguna lain sila gunakan Portal SMKJD.') + '</div>' +
+          (url ? '<a href="' + url + '" target="_top" style="display:inline-block;margin-top:12px;background:#16305f;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;font-size:14px;text-decoration:none">Buka Portal SMKJD</a>' : '') + '</div>';
+      }
+      function semak() {
+        var o = baca();
+        if (o.mod) lukis(o.mod);
+        try {
+          Promise.resolve(CFG.ambilMod()).then(function (r) {
+            if (!r || !r.mod) return;
+            var o2 = baca(); o2.mod = r.mod; if (r.portalUrl) o2.url = r.portalUrl; simpan(o2); lukis(r.mod);
+          }).catch(function () {});
+        } catch (e) {}
+      }
+      window.__portalGerbang__ = { semak: semak, mod: function () { return baca().mod || ''; }, url: urlPortal };
+      var dlmBingkai = window.parent && window.parent !== window;
+      function pantau() {
+        var v = document.querySelector(CFG.view);
+        if (!v) { setTimeout(pantau, 300); return; }
+        var nampak = !v.classList.contains('hidden');
+        new MutationObserver(function () {
+          var n = !v.classList.contains('hidden');
+          if (n && !nampak) {
+            semak();
+            if (dlmBingkai && window.__PORTAL_MASUK__) { window.__PORTAL_MASUK__ = false; try { window.parent.postMessage({ portal: 'tamat' }, '*'); } catch (e) {} }
+          }
+          nampak = n;
+        }).observe(v, { attributes: true, attributeFilter: ['class'] });
+        if (nampak) semak();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pantau); else pantau();
+    })();
+
     setTimeout(semakVersiBaharu_, 20000);
     setInterval(semakVersiBaharu_, 5 * 60 * 1000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) semakVersiBaharu_(); });
