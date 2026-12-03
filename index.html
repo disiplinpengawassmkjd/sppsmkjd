@@ -8786,17 +8786,10 @@ asal_ambilLogAktivitiTertapis__12: {
         // fail data di pelayan (checkTimestamp, ringan). Jika lebih baharu daripada yang diketahui peranti ini:
         const TARIK_SELANG_MS_ = 30000;
         const TARIK_DIAM_MS_ = 15000; // tidak berinteraksi sekurang-kurangnya sekian lama sebelum tarik senyap
-        // JIMAT KUOTA (versi 2026.12.03b): semakan latar BERHENTI jika peranti tidak disentuh selama 10 minit
-        // (cth. komputer dibiarkan terbuka). Disambung serta-merta sebaik pengguna kembali berinteraksi.
-        const TARIK_TIDAK_AKTIF_MS_ = 10 * 60 * 1000;
         let _tarikSedangBerjalan_ = false;
         let _interaksiTerakhir_ = Date.now();
         ['pointerdown', 'keydown', 'input', 'touchstart'].forEach(function(e) {
-            document.addEventListener(e, function() {
-                const lama = _interaksiTerakhir_;
-                _interaksiTerakhir_ = Date.now();
-                if (_interaksiTerakhir_ - lama > TARIK_TIDAK_AKTIF_MS_) setTimeout(semakDataBaharuLatar_, 800); // kembali aktif -- semak sekali
-            }, { passive: true, capture: true });
+            document.addEventListener(e, function() { _interaksiTerakhir_ = Date.now(); }, { passive: true, capture: true });
         });
 
         function tarikBolehJalan_() {
@@ -8807,7 +8800,6 @@ asal_ambilLogAktivitiTertapis__12: {
             if (!url || !String(url).trim()) return false;
             if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
             if (typeof document !== 'undefined' && document.hidden) return false;
-            if (Date.now() - _interaksiTerakhir_ > TARIK_TIDAK_AKTIF_MS_) return false; // peranti tidak disentuh -- jimat kuota
             return true;
         }
         function penggunaSedangAktif_() {
@@ -9603,6 +9595,12 @@ asal_ambilLogAktivitiTertapis__12: {
                 // Mod Penyelenggaraan: bukan kesilapan kata laluan -- jangan kira sebagai cubaan gagal.
                 if (hasil.penyelenggaraan) {
                     err.innerText = 'Sistem dalam penyelenggaraan: ' + (hasil.message || 'sila cuba semula sebentar lagi.');
+                    err.classList.remove('hidden');
+                    return;
+                }
+                // Ralat pihak pelayan (bukan salah kata laluan) -- jangan kira sebagai cubaan gagal & jangan sekat akaun.
+                if (/^Ralat Pelayan|TypeError|ReferenceError|Exception:/.test(String(hasil.message || ''))) {
+                    err.innerText = 'Pelayan mengalami ralat: ' + hasil.message + ' (Ini bukan salah kata laluan anda. Hubungi Admin sistem.)';
                     err.classList.remove('hidden');
                     return;
                 }
@@ -26769,9 +26767,8 @@ eksPasangButang_();
                 const kotak = function(t, n, s) { return '<div class="bg-slate-50 border border-slate-100 rounded-xl p-3"><div class="text-[10px] uppercase font-bold text-slate-500">' + t + '</div><div class="text-lg font-extrabold text-slate-800">' + n + '</div>' + (s ? '<div class="text-[10px] text-slate-500">' + s + '</div>' : '') + '</div>'; };
                 const am = (d.amaran || []).map(function(a) { return '<div class="text-xs font-semibold rounded-lg px-3 py-2 mb-2 ' + (a.aras === 'kritikal' ? 'bg-red-50 text-red-700 border border-red-200' : 'bg-amber-50 text-amber-800 border border-amber-200') + '"><i class="fas fa-triangle-exclamation mr-1.5"></i>' + m2Esc_(a.teks) + '</div>'; }).join('');
                 host.innerHTML = (am || '<div class="text-emerald-600 text-sm font-semibold mb-2"><i class="fas fa-circle-check mr-1"></i>Semua baik.</div>')
-                    + '<div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-2">'
+                    + '<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-2">'
                     + kotak('Baki e-mel hari ini', m2Esc_(String(d.emelBaki)), 'kuota harian Apps Script')
-                    + kotak('Permintaan hari ini', (d.permintaanHariIni === undefined || d.permintaanHariIni === null) ? '-' : m2Esc_(Number(d.permintaanHariIni).toLocaleString('ms-MY')), 'anggaran; amaran pada 25,000')
                     + kotak('Saiz pangkalan data', m2Esc_(String(d.dbMB)) + ' MB', '')
                     + kotak('Ruang Drive', m2Esc_(String(d.drivePeratus)) + '%', m2Esc_(String(d.driveGunaMB)) + ' / ' + m2Esc_(String(d.driveHadMB)) + ' MB')
                     + kotak('Sandaran terakhir', '<span class="text-sm">' + m2Esc_(mas) + '</span>', 'kekerapan: ' + m2Esc_(String(d.sandaranKekerapan || '-')))
