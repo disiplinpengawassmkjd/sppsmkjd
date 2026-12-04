@@ -991,7 +991,7 @@ html[data-tema="gelap"].ada-latar{background-image:linear-gradient(rgba(15,23,42
             </form>
             
             <div class="mt-4 pt-4 border-t border-gray-100 text-center">
-                <p id="login-versi" class="text-[10px] text-slate-400 mb-2" title="Nombor versi sistem. Nyatakan nombor ini apabila melaporkan masalah.">Versi 2026.12.04b</p>
+                <p id="login-versi" class="text-[10px] text-slate-400 mb-2" title="Nombor versi sistem. Nyatakan nombor ini apabila melaporkan masalah.">Versi 2026.12.04f</p>
             </div>
             <div class="mt-3 text-center">
                 <button type="button" onclick="slnTogol()" class="text-[11px] text-slate-500 underline hover:text-slate-700">Tetapan sambungan pelayan</button>
@@ -1205,7 +1205,7 @@ html[data-tema="gelap"].ada-latar{background-image:linear-gradient(rgba(15,23,42
             </ul>
         </nav>
         <div class="p-4 border-t border-blue-950">
-            <p id="sidebar-versi" class="text-[10px] text-blue-200/70 text-center mb-2" title="Nombor versi sistem. Nyatakan nombor ini apabila melaporkan masalah.">Versi 2026.12.04b</p>
+            <p id="sidebar-versi" class="text-[10px] text-blue-200/70 text-center mb-2" title="Nombor versi sistem. Nyatakan nombor ini apabila melaporkan masalah.">Versi 2026.12.04f</p>
             <button onclick="paparModalTukarKLSendiri()" id="btn-tukar-kl-sidebar" class="w-full flex items-center justify-center px-4 py-2 mb-2 bg-blue-900/60 hover:bg-blue-800 active:scale-[0.98] rounded-xl text-xs transition font-bold border border-blue-700/60"><i class="fas fa-key mr-2"></i> Tukar Kata Laluan</button>
             <button onclick="paparModalSesiSaya()" id="btn-sesi-saya-sidebar" class="w-full flex items-center justify-center px-4 py-2 mb-2 bg-blue-900/60 hover:bg-blue-800 active:scale-[0.98] rounded-xl text-xs transition font-bold border border-blue-700/60"><i class="fas fa-laptop-mobile mr-2"></i> Sesi Saya</button>
             <button onclick="logout()" id="btn-logout-sidebar" class="w-full flex items-center justify-center px-4 py-2.5 bg-red-600 hover:bg-red-700 active:scale-[0.98] rounded-xl text-sm transition font-bold shadow-lg shadow-red-950/20"><i class="fas fa-sign-out-alt mr-2"></i> Log Keluar</button>
@@ -1256,6 +1256,7 @@ html[data-tema="gelap"].ada-latar{background-image:linear-gradient(rgba(15,23,42
             
             <!-- TAB: Dashboard -->
             <div id="tab-dashboard" class="tab-content hidden">
+                <div id="banner-integrasi-dash" class="hidden mb-4"></div>
                 <h2 class="text-2xl font-bold text-slate-800 mb-6 pb-2 border-b-2 border-brand-yellow">Dashboard</h2>
                 <div id="dash-sandaran-amaran" class="hidden mb-4"></div>
                 <div id="dash-hari-ini-wrap" class="hidden mb-6"></div>
@@ -1382,6 +1383,7 @@ html[data-tema="gelap"].ada-latar{background-image:linear-gradient(rgba(15,23,42
 
             <!-- TAB: Pendaftaran -->
             <div id="tab-pendaftaran" class="tab-content hidden">
+                <div id="banner-kelas-tertunda" class="hidden mb-4"></div>
                 <div class="flex flex-wrap justify-between items-center mb-6 gap-4 border-b-2 border-brand-yellow pb-2">
                     <h2 class="text-2xl font-bold text-slate-800">Pendaftaran Pengawas</h2>
                     <div class="flex flex-wrap gap-2 items-center">
@@ -1480,6 +1482,25 @@ html[data-tema="gelap"].ada-latar{background-image:linear-gradient(rgba(15,23,42
                     <div>
                         <h2 class="text-2xl font-bold text-slate-800">Permohonan Pengawas</h2>
                         <p class="text-xs text-slate-500 mt-1"><i class="fas fa-lock mr-1"></i> Hanya boleh diakses oleh Guru & Admin. Permohonan drpd Google Form (mohon sendiri / cadangan guru kelas) masuk terus ke sini.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 mb-6">
+                    <h4 class="font-bold text-sm mb-1 text-slate-800 flex items-center gap-2"><i class="fas fa-scale-balanced text-slate-400"></i>Rekod Disiplin Pemohon</h4>
+                    <p class="text-xs text-slate-500 mb-3">Rekod kesalahan pemohon daripada Sistem Perekodan Kesalahan, melalui Portal SMKJD. Dipadankan menggunakan nombor daftar jika ada dalam permohonan, jika tidak menggunakan nama dan kelas (ditanda "padanan mungkin"). Rekod ini panduan sahaja; keputusan dibuat oleh guru.</p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="semakDisiplinPemohon_(true)" id="btn-semak-disiplin" class="bg-brand-blue hover:bg-blue-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition"><i class="fas fa-rotate"></i> Semak rekod disiplin</button>
+                        <span id="disiplin-pemohon-status" class="text-xs text-slate-500"></span>
+                    </div>
+                    <div id="kriteria-pemohon-panel" class="hidden mt-4 border-t border-slate-100 pt-4">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Kriteria kelayakan (Admin)</p>
+                        <label class="flex items-center gap-2 text-sm mb-2"><input type="checkbox" id="kriteria-aktif"> Tanda pemohon "Perlu semakan" jika melepasi had di bawah</label>
+                        <div class="flex flex-wrap gap-3 items-end">
+                            <div><label class="block text-xs text-slate-500 mb-1">Maks. kesalahan dalam 12 bulan</label><input type="number" min="0" max="99" id="kriteria-maks-kesalahan" class="border border-slate-200 p-2 rounded-xl text-sm w-32" placeholder="Tiada had"></div>
+                            <div><label class="block text-xs text-slate-500 mb-1">Tahap tertinggi dibenarkan</label><select id="kriteria-maks-tahap" class="border border-slate-200 p-2 rounded-xl text-sm"><option value="">Tiada had</option><option value="0">Tiada tahap</option><option value="1">Ringan</option><option value="2">Sederhana</option></select></div>
+                            <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="kriteria-tiada-tindakan"> Tiada tindakan susulan belum selesai</label>
+                            <button onclick="simpanKriteriaPemohon_()" class="bg-slate-700 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Simpan kriteria</button>
+                        </div>
                     </div>
                 </div>
 
@@ -2054,6 +2075,7 @@ html[data-tema="gelap"].ada-latar{background-image:linear-gradient(rgba(15,23,42
 
             <!-- TAB: Kesalahan -->
             <div id="tab-kesalahan" class="tab-content hidden">
+                <div id="banner-amaran-silang" class="hidden mb-4"></div>
                 <div class="flex justify-between items-center mb-6 gap-4 border-b-2 border-brand-yellow pb-2">
                     <h2 class="text-2xl font-bold text-slate-800">Rekod Kesalahan Pengawas</h2>
                     <div class="flex gap-2">
@@ -5129,6 +5151,13 @@ html[data-tema="gelap"].ada-latar{background-image:linear-gradient(rgba(15,23,42
 
             <form id="pengawasForm" onsubmit="savePengawas(event)">
                 <input type="hidden" id="daftar-id">
+                <input type="hidden" id="daftar-nodaftar">
+                <div id="daftar-induk-wrap" class="hidden mb-4 p-3 rounded-xl bg-blue-50 border border-blue-100">
+                    <label for="daftar-induk-cari" class="block text-sm font-semibold mb-1 text-slate-700">Pilih murid daripada senarai murid sekolah <span class="text-xs text-slate-500 font-normal">(Portal SMKJD)</span></label>
+                    <input type="search" id="daftar-induk-cari" list="daftar-induk-dl" autocomplete="off" placeholder="Taip nama atau nombor daftar" class="w-full border border-slate-200 py-2 px-3 rounded-xl text-sm bg-white">
+                    <datalist id="daftar-induk-dl"></datalist>
+                    <p id="daftar-induk-info" class="text-xs text-slate-600 mt-1.5">Nama, kelas dan nombor daftar diisi daripada senarai murid. Nombor daftar menghubungkan pengawas dengan rekod dalam sistem lain.</p>
+                </div>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-semibold mb-1 text-slate-700">ID Pengawas <span class="text-xs text-slate-400 font-normal">(Auto-Dijana)</span></label>
@@ -10378,6 +10407,7 @@ asal_ambilLogAktivitiTertapis__12: {
                 }
                 bukaKumpulanUntukTab_(tabId);
                 try { semakDataBaharuSelepasTukarTab_(); } catch (eSD) { /* abaikan */ }
+                try { semakIntegrasiSpp_(); } catch (eIS) { /* abaikan */ }
                 let r;
 asal_switchTab_21: {
             if (tabId === 'kewangan' && adalahPengawas_()) { showCustomAlert("Modul Kewangan hanya boleh diakses oleh akaun Guru.", "error"); { break asal_switchTab_21; } }
@@ -12202,7 +12232,49 @@ asal_switchTab_21: {
             updateDaftarSesiIndicator();
             populateDaftarJawatanSelect();
             document.getElementById('daftar-form-title').innerText = 'Daftar Pengawas Baru';
+            document.getElementById('daftar-nodaftar').value = '';
+            pasangPilihInduk_('');
             openModalT('modal-daftar');
+        }
+        // ---- Pilih murid daripada senarai murid induk (Portal SMKJD) ----
+        let MURID_INDUK_ = null, _indukDimuatPada = 0;
+        async function muatMuridInduk_() {
+            if (MURID_INDUK_ && Date.now() - _indukDimuatPada < 600000) return MURID_INDUK_;
+            const j = jenisSesi_();
+            if ((j !== 'guru' && j !== 'admin') || !state.sessionToken) return null;
+            try { const r = await integrasiPost_({ action: 'senaraiMuridInduk' }); MURID_INDUK_ = r.ada ? r.murid : []; _indukDimuatPada = Date.now(); }
+            catch (e) { MURID_INDUK_ = MURID_INDUK_ || null; }
+            return MURID_INDUK_;
+        }
+        function infoNoDaftar_(no) {
+            const el = document.getElementById('daftar-induk-info'); if (!el) return;
+            const lain = no ? (state.pengawas || []).find(p => p.noDaftar && String(p.noDaftar) === String(no) && normalizeId(p.id) !== normalizeId(document.getElementById('daftar-id').value)) : null;
+            el.innerHTML = no ? `No. daftar: <b>${escapeHtml(no)}</b>${lain ? ` <span class="text-red-600 font-bold">· sudah digunakan oleh ${escapeHtml(lain.nama)} (ID ${escapeHtml(String(lain.id))})</span>` : ''} <button type="button" onclick="document.getElementById('daftar-nodaftar').value='';infoNoDaftar_('')" class="underline text-slate-500 ml-1">buang</button>`
+                : 'Nama, kelas dan nombor daftar diisi daripada senarai murid. Nombor daftar menghubungkan pengawas dengan rekod dalam sistem lain.';
+        }
+        async function pasangPilihInduk_(noSedia) {
+            const wrap = document.getElementById('daftar-induk-wrap'), cari = document.getElementById('daftar-induk-cari');
+            if (!wrap) return;
+            cari.value = ''; infoNoDaftar_(noSedia);
+            const L = await muatMuridInduk_();
+            if (!L || !L.length) { wrap.classList.add('hidden'); return; }
+            wrap.classList.remove('hidden');
+            document.getElementById('daftar-induk-dl').innerHTML = L.map(m => `<option value="${escapeHtml(m[0] + ' · ' + m[1] + ' · ' + m[2])}"></option>`).join('');
+            cari.onchange = () => {
+                const no = cari.value.split(' · ')[0].trim(), m = L.find(x => x[0] === no);
+                if (!m) return;
+                document.getElementById('daftar-nodaftar').value = m[0];
+                document.getElementById('daftar-nama').value = String(m[1]).toUpperCase();
+                const bahagian = String(m[2]).trim().split(' '), ting = bahagian[0], nk = bahagian.slice(1).join(' ');
+                const selT = document.getElementById('daftar-tingkatan');
+                if (Array.from(selT.options).some(o => o.value === ting)) {
+                    selT.value = ting; populateNamaKelasSelect();
+                    const selK = document.getElementById('daftar-namakelas');
+                    if (nk && !Array.from(selK.options).some(o => o.value === nk)) selK.insertAdjacentHTML('beforeend', `<option value="${escapeHtml(nk)}">${escapeHtml(nk)}</option>`);
+                    selK.value = nk; updateDaftarSesiIndicator(); populateDaftarJawatanSelect();
+                }
+                cari.value = ''; infoNoDaftar_(m[0]);
+            };
         }
         function closeDaftarModal() {
             closeModalT('modal-daftar');
@@ -12262,6 +12334,9 @@ asal_switchTab_21: {
                 tarikhArkib: tarikhArkib,
                 sebabArkib: sebabArkib
             };
+            const noDaftarPilih = (document.getElementById('daftar-nodaftar').value || '').trim();
+            if (noDaftarPilih) p.noDaftar = noDaftarPilih;
+            else if (idInput) p.noDaftar = '';
 
             if(idInput) {
                 const idx = state.pengawas.findIndex(x => normalizeId(x.id) === normalizeId(idInput));
@@ -12314,6 +12389,8 @@ asal_switchTab_21: {
             document.getElementById('daftar-jawatan').value = p.jawatan;
             document.getElementById('daftar-tarikh-lantikan').value = p.tarikhLantikan || '';
             document.getElementById('daftar-status').value = p.status || 'Aktif';
+            document.getElementById('daftar-nodaftar').value = p.noDaftar || '';
+            pasangPilihInduk_(p.noDaftar || '');
             document.getElementById('daftar-tarikh-arkib').value = p.tarikhArkib || '';
             document.getElementById('daftar-sebab-arkib').value = p.sebabArkib || '';
             toggleDaftarArkibFields();
@@ -12512,9 +12589,198 @@ asal_switchTab_21: {
             return senarai;
         }
 
+        // ===== INTEGRASI PORTAL: PETI MASUK SPP (2026.12.04f) =====
+        // Semua data daripada Portal SMKJD masuk ke Peti Masuk (backend: helaian Peti_Masuk). Tiada yang ditulis
+        // terus ke state: setiap jenis ada satu PEMAPAR yang memaparkan item dan menerapkannya melalui borang/delta biasa.
+        let PETI_MASUK = [], AMARAN_SEDANG_DIREKOD = null, _integrasiSemakPada = 0;
+        const DISIPLIN_PEMOHON = { dimuat: false, hasil: {}, kriteria: null, masa: '' };
+        async function integrasiPost_(badan) {
+            const res = await pelayanPost(Object.assign({ token: state.sessionToken }, badan));
+            const j = await res.json();
+            if (!j || j.status !== 'success') throw new Error((j && j.message) || 'Permintaan gagal.');
+            return j;
+        }
+        const pengawasIkutId_ = id => (state.pengawas || []).find(p => normalizeId(p.id) === normalizeId(id));
+        const PEMAPAR_PETI_ = {
+            AMARAN_SILANG: {
+                tajuk: 'Kesalahan pengawas daripada Sistem Perekodan', warna: 'bg-amber-50 border-amber-200 text-amber-900', ikon: 'fa-triangle-exclamation', butang: 'bg-amber-600 hover:bg-amber-700',
+                tempat: ['banner-amaran-silang', 'banner-integrasi-dash'],
+                banner: n => `<b>${n} kesalahan pengawas</b> direkodkan dalam Sistem Perekodan Kesalahan dan belum disemak.`,
+                nota: 'Kesalahan ini direkodkan oleh guru dalam Sistem Perekodan Kesalahan bagi murid yang juga pengawas. Rekodkan sebagai kesalahan pengawas jika perlu, atau abaikan.',
+                baris: it => { const a = it.data, p = pengawasIkutId_(a.pId);
+                    return `<div class="font-bold text-slate-800">${escapeHtml(p ? p.nama : a.nama)} <span class="font-normal text-slate-500">· ${escapeHtml(p ? p.kelas : a.kelas)}${p && p.jawatan ? ' · ' + escapeHtml(p.jawatan) : ''}</span></div>
+                    <div class="mt-1">${escapeHtml(a.tarikh)}: <b>${escapeHtml(a.kesalahan)}</b>${a.butiran ? ' (' + escapeHtml(a.butiran) + ')' : ''}</div>
+                    <div class="text-xs text-slate-500 mt-1">Direkod oleh ${escapeHtml(a.direkodOleh || '-')} dalam ${escapeHtml(a.sistem || 'Sistem Perekodan')}</div>
+                    <div class="flex gap-2 mt-2">${p ? `<button onclick="rekodAmaranSilang_('${escapeJsStr(it.id)}')" class="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Rekod sebagai kesalahan pengawas</button>` : '<span class="text-xs text-red-600">Pengawas tidak dijumpai dalam SPP.</span>'}
+                    <button onclick="tandaPeti_(['${escapeJsStr(it.id)}'], 'DIABAIKAN')" class="border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-50">Abaikan</button></div>`; }
+            },
+            KELAS: {
+                tajuk: 'Kelas pengawas berubah', warna: 'bg-blue-50 border-blue-200 text-blue-900', ikon: 'fa-arrow-up-right-dots', butang: 'bg-brand-blue hover:bg-blue-800', admin: true, pukal: true,
+                tempat: ['banner-kelas-tertunda', 'banner-integrasi-dash'],
+                banner: n => `<b>${n} pengawas</b> berada dalam kelas lain menurut senarai murid Portal SMKJD.`,
+                nota: 'Kelas menurut senarai murid sekolah. Tandakan pengawas yang mahu dikemas kini, kemudian tekan Push seperti biasa.',
+                baris: it => { const x = it.data, p = pengawasIkutId_(x.pId); return `${escapeHtml(p ? p.nama : x.nama)}${p ? '' : ' <span class="text-xs text-red-600">(tiada dalam SPP)</span>'}: ${escapeHtml(p ? p.kelas : x.dari)} → <b>${escapeHtml(x.ke)}</b>`; },
+                terap: it => { const p = pengawasIkutId_(it.data.pId); if (!p || p.kelas === it.data.ke) return false; p.kelas = it.data.ke; queueDelta('updatePrefect', p, `Kelas ikut senarai murid (Portal): ${p.nama} ke ${it.data.ke}`); return true; }
+            },
+            PAUTAN_MURID: {
+                tajuk: 'Cadangan nombor daftar pengawas', warna: 'bg-indigo-50 border-indigo-200 text-indigo-900', ikon: 'fa-link', butang: 'bg-indigo-600 hover:bg-indigo-700', admin: true, pukal: true,
+                tempat: ['banner-kelas-tertunda', 'banner-integrasi-dash'],
+                banner: n => `<b>${n} pengawas</b> belum ada nombor daftar. Portal SMKJD mencadangkan padanan daripada senarai murid.`,
+                nota: 'Nombor daftar menghubungkan pengawas dengan rekod dalam sistem lain. Padanan bertanda "perlu disahkan" hanya sepadan pada nama; semak kelasnya dahulu.',
+                pilihAsal: it => !it.data.mungkin,
+                baris: it => { const x = it.data, p = pengawasIkutId_(x.pId); return `${escapeHtml(p ? p.nama : x.nama)} <span class="text-slate-500">(${escapeHtml(p ? p.kelas : x.kelas)})</span> → <b>${escapeHtml(x.no)}</b> ${escapeHtml(x.muridNama || '')} <span class="text-slate-500">(${escapeHtml(x.muridKelas || '')})</span>${x.mungkin ? ' <span class="text-xs font-bold text-red-600">perlu disahkan: kelas berbeza</span>' : ''}`; },
+                terap: it => { const p = pengawasIkutId_(it.data.pId); if (!p || p.noDaftar) return false; p.noDaftar = it.data.no; queueDelta('updatePrefect', p, `No. daftar pengawas (Portal): ${p.nama} = ${it.data.no}`); return true; }
+            },
+            NO_DAFTAR: {
+                tajuk: 'Nombor daftar murid ditukar', warna: 'bg-indigo-50 border-indigo-200 text-indigo-900', ikon: 'fa-link', butang: 'bg-indigo-600 hover:bg-indigo-700', admin: true, pukal: true,
+                tempat: ['banner-kelas-tertunda', 'banner-integrasi-dash'],
+                banner: n => `Nombor daftar <b>${n} pengawas</b> telah ditukar dalam senarai murid Portal SMKJD.`,
+                nota: 'Kemas kini No. daftar pengawas supaya rekod dalam sistem lain kekal dipadankan.',
+                baris: it => { const x = it.data, p = pengawasIkutId_(x.pId); return `${escapeHtml(p ? p.nama : x.nama)}: ${escapeHtml(x.lama)} → <b>${escapeHtml(x.no)}</b>`; },
+                terap: it => { const p = pengawasIkutId_(it.data.pId); if (!p || String(p.noDaftar || '') !== it.data.lama) return false; p.noDaftar = it.data.no; queueDelta('updatePrefect', p, `No. daftar pengawas ditukar (Portal): ${p.nama} ${it.data.lama} ke ${it.data.no}`); return true; }
+            }
+        };
+        function semakIntegrasiSpp_(paksa) {
+            const j = jenisSesi_();
+            if ((j !== 'guru' && j !== 'admin') || !state.sessionToken || !(state.settings && state.settings.scriptUrl)) return;
+            if (!paksa && Date.now() - _integrasiSemakPada < 600000) { lukisBannerIntegrasi_(); return; }
+            _integrasiSemakPada = Date.now();
+            integrasiPost_({ action: 'petiMasuk' }).then(r => { PETI_MASUK = r.senarai || []; lukisBannerIntegrasi_(); }).catch(() => {});
+        }
+        function itemPeti_(jenis) { return PETI_MASUK.filter(x => x.jenis === jenis && PEMAPAR_PETI_[jenis] && (!PEMAPAR_PETI_[jenis].admin || adalahAdmin_())); }
+        function lukisBannerIntegrasi_() {
+            const html = {};
+            Object.keys(PEMAPAR_PETI_).forEach(jenis => {
+                const P = PEMAPAR_PETI_[jenis], n = itemPeti_(jenis).length; if (!n) return;
+                const kotak = `<div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl border ${P.warna} mb-3"><div class="flex items-start gap-3 text-sm"><i class="fas ${P.ikon} mt-0.5"></i><div>${P.banner(n)}</div></div><button onclick="bukaPetiMasuk_('${jenis}')" class="${P.butang} text-white px-3.5 py-2 rounded-xl text-xs font-bold">Semak</button></div>`;
+                P.tempat.forEach(t => { html[t] = (html[t] || '') + kotak; });
+            });
+            ['banner-amaran-silang', 'banner-kelas-tertunda', 'banner-integrasi-dash'].forEach(id => { const el = document.getElementById(id); if (el) { el.innerHTML = html[id] || ''; el.classList.toggle('hidden', !html[id]); } });
+        }
+        function bukaModalIntegrasi_(tajuk, html) {
+            let m = document.getElementById('modal-integrasi');
+            if (!m) {
+                document.body.insertAdjacentHTML('beforeend', `<div id="modal-integrasi" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 no-print"><div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto"><div class="flex justify-between items-start mb-3"><h3 id="modal-integrasi-tajuk" class="text-lg font-bold text-slate-800"></h3><button type="button" onclick="tutupModalIntegrasi_()" class="text-slate-400 hover:text-slate-700" aria-label="Tutup"><i class="fas fa-times text-lg"></i></button></div><div id="modal-integrasi-isi"></div></div></div>`);
+                m = document.getElementById('modal-integrasi');
+            }
+            document.getElementById('modal-integrasi-tajuk').textContent = tajuk;
+            document.getElementById('modal-integrasi-isi').innerHTML = html;
+            m.classList.remove('hidden');
+        }
+        function tutupModalIntegrasi_() { const m = document.getElementById('modal-integrasi'); if (m) m.classList.add('hidden'); }
+        function bukaPetiMasuk_(jenis) {
+            const P = PEMAPAR_PETI_[jenis], L = itemPeti_(jenis);
+            if (!L.length) { tutupModalIntegrasi_(); return; }
+            const isi = P.pukal
+                ? `<div class="text-sm">${L.map(it => `<label class="flex items-start gap-2 py-1.5 border-t border-slate-100"><input type="checkbox" name="peti-pilih" value="${escapeHtml(it.id)}" ${!P.pilihAsal || P.pilihAsal(it) ? 'checked' : ''} class="mt-1"><span>${P.baris(it)}</span></label>`).join('')}</div>
+                   <div class="flex justify-end gap-2 mt-4"><button onclick="selesaiPetiPukal_('${jenis}', false)" class="border border-slate-200 px-4 py-2 rounded-xl text-xs font-bold text-slate-600">Abaikan yang ditanda</button><button onclick="selesaiPetiPukal_('${jenis}', true)" class="bg-brand-blue text-white px-4 py-2 rounded-xl text-xs font-bold">Terapkan yang ditanda</button></div>`
+                : L.map(it => `<div class="border border-slate-200 rounded-xl p-3 mb-2 text-sm">${P.baris(it)}</div>`).join('');
+            bukaModalIntegrasi_(P.tajuk, `<p class="text-xs text-slate-500 mb-3">${P.nota}</p>` + isi);
+        }
+        async function tandaPeti_(ids, status, senyap) {
+            const jenis = (PETI_MASUK.find(x => x.id === ids[0]) || {}).jenis;
+            PETI_MASUK = PETI_MASUK.filter(x => ids.indexOf(x.id) < 0); lukisBannerIntegrasi_();
+            if (jenis && !senyap) bukaPetiMasuk_(jenis);
+            try { await integrasiPost_({ action: 'tandaPetiMasuk', ids: ids, status: status }); }
+            catch (e) { showCustomAlert('Status peti masuk tidak dapat disimpan: ' + e.message, 'error'); }
+        }
+        function selesaiPetiPukal_(jenis, terap) {
+            const P = PEMAPAR_PETI_[jenis], pilih = Array.from(document.querySelectorAll('[name=peti-pilih]:checked')).map(c => c.value);
+            if (!pilih.length) { showCustomAlert('Tiada item ditanda.', 'info'); return; }
+            let n = 0;
+            if (terap) { PETI_MASUK.filter(x => pilih.indexOf(x.id) >= 0).forEach(it => { if (P.terap(it)) n++; }); if (n) { saveStateToLocal(); markUnsynced(); renderAll(); } }
+            tandaPeti_(pilih, terap ? 'SELESAI' : 'DIABAIKAN', true);
+            if (itemPeti_(jenis).length) bukaPetiMasuk_(jenis); else tutupModalIntegrasi_();
+            showCustomAlert(terap ? `${n} pengawas dikemas kini. Tekan Push untuk menghantar ke pelayan.` : `${pilih.length} item diabaikan.`, terap ? 'success' : 'info');
+        }
+        function rekodAmaranSilang_(id) {
+            const it = PETI_MASUK.find(x => x.id === id); if (!it) return; const a = it.data;
+            tutupModalIntegrasi_();
+            switchTab('kesalahan');
+            showForm('form-kesalahan'); resetKesalahanForm();
+            AMARAN_SEDANG_DIREKOD = id;
+            const p = (state.pengawas || []).find(x => normalizeId(x.id) === normalizeId(a.pId));
+            const sel = document.getElementById('kesalahan-pengawas');
+            if (sel && p && !Array.from(sel.options).some(o => o.value === String(p.id))) { try { renderPengawasSelects(); } catch (e) { /* abaikan */ } }
+            if (sel && p) { sel.value = p.id; sel.dispatchEvent(new Event('change')); }
+            const idx = document.querySelector('.kesalahan-row-block') ? document.querySelector('.kesalahan-row-block').dataset.idx : addKesalahanRow();
+            const set = (i, v) => { const el = document.getElementById(i); if (el) el.value = v; };
+            if (a.tarikh && a.tarikh <= getRealTimeTodayStr()) set(`kes-tarikh-${idx}`, a.tarikh);
+            set(`kes-kategori-${idx}`, 'Sekolah');
+            try { toggleKesalahanRowDetail(idx); } catch (e) { /* abaikan */ }
+            set(`kes-butiran-sekolah-${idx}`, a.kesalahan + (a.butiran ? ' - ' + a.butiran : '') + ' (Sistem Perekodan)');
+            set(`kes-pelapor-${idx}`, String(a.direkodOleh || '').toUpperCase());
+            try { updateKesalahanRowUI(); } catch (e) { /* abaikan */ }
+            showCustomAlert('Borang diisi daripada Sistem Perekodan. Semak dan lengkapkan, kemudian simpan.', 'info');
+        }
+        // ---- Rekod disiplin pemohon (130, 131) ----
+        async function semakDisiplinPemohon_(paksa) {
+            const j = jenisSesi_(), st = document.getElementById('disiplin-pemohon-status');
+            if ((j !== 'guru' && j !== 'admin') || !state.sessionToken) return;
+            if (!paksa && DISIPLIN_PEMOHON.dimuat) return;
+            DISIPLIN_PEMOHON.dimuat = true;
+            const ids = (state.permohonanPengawas || []).filter(m => (m.status || 'Menunggu') === 'Menunggu').map(m => m.id).slice(0, 200);
+            if (!ids.length) { if (st) st.textContent = 'Tiada permohonan menunggu untuk disemak.'; return; }
+            const b = document.getElementById('btn-semak-disiplin'); if (b) b.disabled = true;
+            if (st) st.textContent = 'Menyemak…';
+            try {
+                const noDaftar = {}; (state.permohonanPengawas || []).forEach(m => { if (m.noDaftar && ids.indexOf(m.id) >= 0) noDaftar[m.id] = m.noDaftar; });
+                const r = await integrasiPost_({ action: 'rekodDisiplinPemohon', ids: ids, noDaftar: noDaftar });
+                DISIPLIN_PEMOHON.hasil = r.hasil || {}; DISIPLIN_PEMOHON.kriteria = r.kriteria || null; DISIPLIN_PEMOHON.masa = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' });
+                const H = Object.keys(DISIPLIN_PEMOHON.hasil).map(k => DISIPLIN_PEMOHON.hasil[k]);
+                const nM = H.filter(h => h.padanan === 'MUNGKIN').length;
+                if (st) st.textContent = `Disemak ${DISIPLIN_PEMOHON.masa}: ${H.filter(h => h.padanan === 'TEPAT').length} daripada ${ids.length} pemohon dijumpai${nM ? `, ${nM} padanan perlu disahkan` : ''}, ${H.filter(h => (h.perluSemakan || []).length).length} perlu semakan.` + ((r.ralat || []).length ? ' Tidak lengkap: ' + r.ralat.join('; ') : '');
+                isiKriteriaPemohon_(); renderPermohonanPengawas();
+            } catch (e) { if (st) st.textContent = e.message; DISIPLIN_PEMOHON.dimuat = !paksa ? true : DISIPLIN_PEMOHON.dimuat; }
+            finally { if (b) b.disabled = false; }
+        }
+        function lencanaDisiplinPemohon_(id) {
+            const h = DISIPLIN_PEMOHON.hasil[id]; if (!h) return '';
+            if (h.padanan === 'TIADA') return ' <span class="ml-1 px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold" title="Tidak dijumpai dalam senarai murid">Tiada rekod padanan</span>';
+            if (h.padanan === 'MUNGKIN') return ` <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold" title="Nama sepadan dengan ${escapeHtml(h.nama)} (${escapeHtml(h.kelas)}); kelas berbeza">Padanan perlu disahkan</span>`;
+            const mungkin = '';
+            const semak = (h.perluSemakan || []).length ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold" title="${escapeHtml(h.perluSemakan.join('; '))}">Perlu semakan</span>` : '';
+            const warna = !h.bil12 ? 'bg-green-100 text-green-700' : h.tahapNombor >= 2 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700';
+            return ` <span class="ml-1 px-1.5 py-0.5 rounded ${warna} text-[10px] font-bold" title="Kesalahan dalam 12 bulan">${h.bil12 ? h.bil12 + ' kesalahan' + (h.tahap ? ' · ' + escapeHtml(h.tahap) : '') : 'Tiada kesalahan'}</span>${semak}${mungkin}`;
+        }
+        function butiranDisiplinPemohon_(id) {
+            const h = DISIPLIN_PEMOHON.hasil[id];
+            if (!h) return `<div class="border-t pt-3 text-xs text-slate-500">Rekod disiplin belum disemak. Tekan "Semak rekod disiplin" dalam halaman Permohonan Pengawas.</div>`;
+            if (h.padanan === 'TIADA') return `<div class="border-t pt-3 text-sm text-slate-500">Rekod disiplin: pemohon tidak dijumpai dalam senarai murid.</div>`;
+            if (h.padanan === 'MUNGKIN') return `<div class="border-t pt-3 text-sm"><span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Rekod Disiplin</span>
+                <p class="mt-1">Nama pemohon sepadan dengan <b>${escapeHtml(h.nama)}</b> (${escapeHtml(h.kelas)}, No. daftar ${escapeHtml(h.no)}), tetapi kelasnya berbeza. Rekod disiplin tidak dipaparkan sehingga padanan disahkan.</p>
+                <button onclick="sahkanPadananPemohon_('${escapeJsStr(id)}', '${escapeJsStr(h.no)}')" class="mt-2 bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">Sahkan: murid yang sama</button></div>`;
+            return `<div class="border-t pt-3"><span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Rekod Disiplin (${escapeHtml(h.sistem || 'Sistem Perekodan')})</span>
+                <div class="text-sm text-slate-800 mt-1">${escapeHtml(h.nama)} · ${escapeHtml(h.kelas)} · No. daftar ${escapeHtml(h.no)}${h.padanan === 'MUNGKIN' ? ' <span class="text-xs text-amber-700">(padanan mungkin, sila sahkan)</span>' : ''}</div>
+                <div class="text-sm mt-1">${h.bil12} kesalahan dalam 12 bulan · ${h.bilSemasa} tempoh semasa${h.tahap ? ' · Tahap ' + escapeHtml(h.tahap) : ''} · ${h.tindakanTerbuka} tindakan susulan belum selesai</div>
+                ${(h.terkini || []).length ? `<ul class="text-xs text-slate-600 mt-1 list-disc pl-5">${h.terkini.map(r => `<li>${escapeHtml(r.tarikh)}: ${escapeHtml(r.kesalahan)}</li>`).join('')}</ul>` : ''}
+                ${(h.perluSemakan || []).length ? `<div class="mt-2 text-xs text-red-700 font-bold">Perlu semakan: ${escapeHtml(h.perluSemakan.join('; '))}</div>` : ''}</div>`;
+        }
+        function sahkanPadananPemohon_(id, no) {
+            const m = (state.permohonanPengawas || []).find(x => normalizeId(x.id) === normalizeId(id)); if (!m) return;
+            m.noDaftar = no; queueUpdateRecord('permohonanPengawas', m, `Sahkan No. daftar pemohon: ${m.nama} = ${no}`);
+            saveStateToLocal(); markUnsynced();
+            delete DISIPLIN_PEMOHON.hasil[id];
+            try { closeModalT('modal-lihat-permohonan'); } catch (e) { /* abaikan */ }
+            semakDisiplinPemohon_(true);
+        }
+        function isiKriteriaPemohon_() {
+            const k = DISIPLIN_PEMOHON.kriteria; if (!k) return;
+            const set = (i, v, c) => { const el = document.getElementById(i); if (el) { if (c) el.checked = !!v; else el.value = v === '' || v == null ? '' : String(v); } };
+            set('kriteria-aktif', k.aktif, true); set('kriteria-maks-kesalahan', k.maksKesalahan); set('kriteria-maks-tahap', k.maksTahap); set('kriteria-tiada-tindakan', k.tiadaTindakan, true);
+        }
+        async function simpanKriteriaPemohon_() {
+            const v = i => document.getElementById(i);
+            try {
+                const r = await integrasiPost_({ action: 'simpanKriteriaPemohon', kriteria: { aktif: v('kriteria-aktif').checked, maksKesalahan: v('kriteria-maks-kesalahan').value, maksTahap: v('kriteria-maks-tahap').value, tiadaTindakan: v('kriteria-tiada-tindakan').checked } });
+                DISIPLIN_PEMOHON.kriteria = r.kriteria; showCustomAlert('Kriteria disimpan.', 'success'); semakDisiplinPemohon_(true);
+            } catch (e) { showCustomAlert(e.message, 'error'); }
+        }
+
         function renderPermohonanPengawas() {
             const tbody = document.getElementById('table-permohonan-pengawas');
             if (!tbody) return;
+            try { const kp = document.getElementById('kriteria-pemohon-panel'); if (kp) kp.classList.toggle('hidden', !adalahAdmin_()); if (!DISIPLIN_PEMOHON.dimuat) setTimeout(function() { semakDisiplinPemohon_(false); }, 400); } catch (eD) { /* abaikan */ }
             const senarai = _senaraiPermohonanDitapis_();
 
             if (senarai.length === 0) {
@@ -12539,7 +12805,7 @@ asal_switchTab_21: {
                 return `<tr class="hover:bg-slate-50">
                     <td class="px-4 py-3 text-center"><input type="checkbox" name="permohonan-select" value="${escapeHtml(m.id)}" onchange="updateBulkBar('permohonan')"></td>
                     <td class="px-4 py-3 font-semibold text-brand-blue hover:underline cursor-pointer" onclick="lihatButiranPermohonan('${escapeJsStr(m.id)}')">${escapeHtml(m.nama || '-')}${dup ? ` <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold" title="${escapeHtml('Kemungkinan pendua: ' + dup)}"><i class="fas fa-triangle-exclamation"></i> Pendua?</span>` : ''}</td>
-                    <td class="px-4 py-3">${escapeHtml(m.tingkatan || '')} ${escapeHtml(m.kelas || '')}</td>
+                    <td class="px-4 py-3">${escapeHtml(m.tingkatan || '')} ${escapeHtml(m.kelas || '')}${lencanaDisiplinPemohon_(m.id)}</td>
                     <td class="px-4 py-3"><span class="px-2 py-1 rounded-full text-xs font-bold ${sumberBadge}">${escapeHtml(m.sumber || 'Sendiri')}</span></td>
                     <td class="px-4 py-3 text-xs">${escapeHtml(tarikhPaparan)}</td>
                     <td class="px-4 py-3">${sel_skor}</td>
@@ -12567,6 +12833,7 @@ asal_switchTab_21: {
             }
             html += `<div class="border-t pt-3">${baris('Sebab Memohon/Dicadangkan', m.sebabMemohon)}</div>`;
             html += `<div>${baris('Pencapaian/Sahsiah', m.pencapaian)}</div>`;
+            html += butiranDisiplinPemohon_(m.id);
             document.getElementById('lihat-permohonan-body').innerHTML = html;
             openModalT('modal-lihat-permohonan');
         }
@@ -12587,6 +12854,8 @@ asal_switchTab_21: {
             if (!m) return;
             openDaftarModal(); // ini set _permohonanIdSedangDilantik = null dahulu -- kekalkan urutan ini
             _permohonanIdSedangDilantik = id;
+            { const hD = (typeof DISIPLIN_PEMOHON !== 'undefined' && DISIPLIN_PEMOHON.hasil[id]) || null, noP = m.noDaftar || (hD && hD.padanan === 'TEPAT' ? hD.no : '');
+              if (noP) { document.getElementById('daftar-nodaftar').value = noP; infoNoDaftar_(noP); } }
             document.getElementById('daftar-nama').value = (m.nama || '').toUpperCase();
             document.getElementById('daftar-ic').value = m.ic || '';
             document.getElementById('daftar-jantina').value = m.jantina || '';
@@ -15468,6 +15737,7 @@ asal_getProfilDisiplinPrintHTML_25: {
         }
 
         function resetKesalahanForm() {
+            AMARAN_SEDANG_DIREKOD = null;
             document.getElementById('kesalahan-id').value = '';
             document.getElementById('kesalahan-pengawas').value = '';
             document.getElementById('kesalahan-rows-container').innerHTML = '';
@@ -15594,6 +15864,8 @@ asal_getProfilDisiplinPrintHTML_25: {
             markUnsynced();
             renderAll();
             hideForm('form-kesalahan');
+            if (!editId && AMARAN_SEDANG_DIREKOD) { tandaPeti_([AMARAN_SEDANG_DIREKOD], 'SELESAI', true); }
+            AMARAN_SEDANG_DIREKOD = null;
             const msg = editId ? "Rekod kesalahan berjaya dikemaskini." : `${results.length} rekod kesalahan berjaya disimpan serentak.`;
             resetKesalahanForm();
             showCustomAlert(msg, "success");
@@ -27177,7 +27449,7 @@ eksPasangButang_();
         //     dan amaran Admin (saiz pangkalan data, sandaran, versi tidak sepadan) dalam Tindakan Perlu.
         // =========================================================================
         // Label keluaran disuntik semasa bina (src/VERSI). Mesti sama dengan VERSI_BACKEND_ dalam Code_GS.txt.
-        const VERSI_FRONTEND_ = '2026.12.04b';
+        const VERSI_FRONTEND_ = '2026.12.04f';
         window._kesihatanItems_ = [];
         let _kesihatanMasa_ = 0;
         let _storanKekal_ = null; // true / false / null (tidak diketahui)
